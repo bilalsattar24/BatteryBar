@@ -1,0 +1,3 @@
+import BatteryBarCore
+
+BatteryBarMain.start()
