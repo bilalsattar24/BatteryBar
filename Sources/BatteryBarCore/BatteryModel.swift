@@ -65,6 +65,7 @@ final class BatteryModel: ObservableObject {
         refreshEnergyMode()
         refreshSession()
 
+        HistoryStore.shared.prepare(currentSerial: hardware.serial ?? "unknown")
         hardwareTimer = makeTimer(interval: 1) { [weak self] in self?.tickHardware() }
         energyTimer = makeTimer(interval: 8) { [weak self] in self?.refreshEnergyMode() }
         logTimer = makeTimer(interval: 120) { [weak self] in self?.refreshSession() }
@@ -96,6 +97,12 @@ final class BatteryModel: ObservableObject {
             }
             self.publish()
         }
+    }
+
+    var onShowHistory: (() -> Void)?
+
+    func showHistory() {
+        onShowHistory?()
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -131,6 +138,11 @@ final class BatteryModel: ObservableObject {
             refreshSession()
         }
         publish()
+        HistoryStore.shared.record(hardware, healthStatus: profile.healthStatus)
+    }
+
+    var snapshotSerial: String {
+        hardware.serial ?? "unknown"
     }
 
     private func publish() {
