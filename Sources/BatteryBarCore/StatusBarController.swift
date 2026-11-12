@@ -16,6 +16,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private var localMonitor: Any?
     private var cancellables: Set<AnyCancellable> = []
     private var renderedIcon = ""
+    private let historyWindow = HistoryWindowController()
 
     init(model: BatteryModel) {
         self.model = model
@@ -28,6 +29,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         )
         hosting = NSHostingView(rootView: PanelView(model: model))
         super.init()
+        model.onShowHistory = { [weak self] in self?.showHistory() }
         configurePanel()
         configureStatusItem()
         model.objectWillChange
@@ -104,6 +106,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if panel.isVisible {
             resizeAndPosition(force: false)
         }
+    }
+
+    private func showHistory() {
+        closePanel()
+        historyWindow.show(currentSerial: model.snapshotSerial)
     }
 
     @objc private func handleClick() {
