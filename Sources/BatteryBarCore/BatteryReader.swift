@@ -16,6 +16,7 @@ struct HardwareReading: Equatable {
     var temperatureC: Double?
     var milliamps: Int?
     var millivolts: Int?
+    var serial: String?
 
     var watts: Double? {
         guard let milliamps, let millivolts else { return nil }
@@ -109,6 +110,9 @@ enum BatteryReader {
         defer { IOObjectRelease(service) }
 
         let props = properties(of: service)
+        if let serial = props["Serial"] as? String, !serial.isEmpty {
+            reading.serial = serial
+        }
         if let cycles = integer(props["CycleCount"]) {
             reading.cycleCount = cycles
         }
