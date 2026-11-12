@@ -12,6 +12,8 @@ struct PanelView: View {
             sectionRule
             batterySection
             sectionRule
+            historyButton
+            sectionRule
             footer
         }
         .padding(.horizontal, 14)
@@ -76,6 +78,15 @@ struct PanelView: View {
             row("Voltage", Format.volts(fromMillivolts: model.snapshot.millivolts))
         }
         .padding(.vertical, 10)
+    }
+
+    private var historyButton: some View {
+        Button("History") { model.showHistory() }
+            .buttonStyle(.borderless)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(Color(nsColor: .systemBlue))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
     }
 
     private var footer: some View {
