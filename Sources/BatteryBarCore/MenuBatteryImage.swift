@@ -17,7 +17,8 @@ enum MenuBatteryImage {
             .foregroundColor: textColor,
         ]
         let textSize = title.size(withAttributes: attributes)
-        let glyphSize = NSSize(width: Self.glyphWidth, height: Self.bodyHeight)
+        let overhang: CGFloat = charging ? 2.4 : 0
+        let glyphSize = NSSize(width: Self.glyphWidth, height: Self.bodyHeight + overhang * 2)
         let gap: CGFloat = 5
         let height = max(glyphSize.height, ceil(textSize.height))
         let width = glyphSize.width + gap + ceil(textSize.width)
@@ -92,7 +93,7 @@ enum MenuBatteryImage {
     }
 
     private static func drawBattery(in rect: NSRect, percent: Int, charging: Bool, fill: NSColor, track: NSColor) {
-        let body = NSRect(x: rect.minX, y: rect.minY, width: bodyWidth, height: bodyHeight)
+        let body = NSRect(x: rect.minX, y: rect.midY - bodyHeight / 2, width: bodyWidth, height: bodyHeight)
         let bodyPath = NSBezierPath(roundedRect: body, xRadius: cornerRadius, yRadius: cornerRadius)
 
         track.setFill()
@@ -117,26 +118,22 @@ enum MenuBatteryImage {
         NSBezierPath(roundedRect: nub, xRadius: nubWidth / 2, yRadius: nubWidth / 2).fill()
 
         guard charging else { return }
-        let bolt = boltPath(in: body)
-        NSGraphicsContext.current?.saveGraphicsState()
-        bodyPath.addClip()
-        NSGraphicsContext.current?.compositingOperation = .destinationOut
-        bolt.fill()
-        bolt.stroke()
-        NSGraphicsContext.current?.restoreGraphicsState()
-        fill.setFill()
-        bolt.fill()
+        boltGreen.setFill()
+        boltPath(in: body).fill()
     }
 
-    /// Zigzag bolt centered on the battery, with a knocked-out edge so it stays visible on the charge.
+    /// Bright charging green, independent of the white charge level behind it.
+    private static let boltGreen = NSColor(srgbRed: 0.125, green: 0.62, blue: 0.255, alpha: 1)
+
+    /// Taller than the battery so the tips sit a little above and below the body.
     private static func boltPath(in body: NSRect) -> NSBezierPath {
         let points: [(CGFloat, CGFloat)] = [
-            (1.5, 5.45),
-            (-4.1, -0.85),
-            (-1.15, -1.15),
-            (-1.25, -5.45),
-            (4.1, 0.85),
-            (1.2, 1.15),
+            (1.7, 8.0),
+            (-4.7, -1.05),
+            (-1.35, -1.4),
+            (-1.45, -8.0),
+            (4.7, 1.05),
+            (1.4, 1.4),
         ]
         let path = NSBezierPath()
         path.move(to: NSPoint(x: body.midX + points[0].0, y: body.midY + points[0].1))
